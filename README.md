@@ -34,6 +34,8 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
 ```
 
 - 슬라이드는 `pnpm`을 쓰지만, 이 PC에서는 pnpm(corepack)이 서명 오류로 실행되지 않아 npm으로 생성함
+- `/dashboard`, `/seed`, `/query`는 DB가 필요함. Vercel에서 Neon Postgres를 만들고 `.env.example`을 `.env`로 바꾼 뒤 `POSTGRES_URL` 등을 붙여넣어야 동작 (`.env`는 gitignore 대상이라 커밋 안 됨)
+- 이 starter는 `@vercel/postgres` 대신 `postgres` 패키지를 이미 쓰고 있어서 따로 설치할 필요 없음
 
 ## 파일 구성
 
@@ -47,6 +49,7 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
 | `nextjs_project/` | `npx create-next-app`으로 만든 Next.js 프로젝트 (App Router, JavaScript) |
 | `nextjs_project/app/like-button.js` | `'use client'` 클라이언트 컴포넌트 (Like 버튼) |
 | `nextjs-dashboard/` | Next.js Learn 대시보드 starter-example (TypeScript, Tailwind) |
+| `nextjs-dashboard/app/dashboard/` | `/dashboard` 페이지와 layout, 하위 `customers`, `invoices` 페이지 |
 
 ---
 
@@ -104,3 +107,16 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
 - **clsx**: `app/ui/invoices/status.tsx`에서 `status`가 `pending`이면 회색, `paid`면 초록색
 - **Fonts**: `app/ui/fonts.ts`에 `Inter`(layout의 body), `Lusitana`(page의 `<p>`) 추가, `<AcmeLogo />` 주석 제거
 - **Images**: `next/image`의 `<Image>`로 `hero-desktop.png`(md 이상), `hero-mobile.png`(모바일) 추가
+
+### 2026-11-30 · 14. Next.js 3
+
+- **복습**: Global styles, Tailwind, CSS Modules, clsx, Fonts, Images (지난주 `nextjs-dashboard`에서 이미 함)
+- **Nested routing**: 파일 시스템 라우팅. `app/dashboard/page.tsx` → `/dashboard`, 하위 route마다 `page.tsx`가 있어야 접근 가능. `customers`, `invoices` 페이지 추가
+- **dashboard layout**: `app/dashboard/layout.tsx`에서 `<SideNav />`와 `{children}`. 페이지를 이동해도 layout은 re-render되지 않음 (partial rendering). `app/layout.tsx`는 root layout
+- **`<Link />`**: `nav-links.tsx`의 `<a>`를 `<Link>`로 바꿔서 Full refresh 없이 이동. route 단위 code-splitting, viewport에 보이는 링크는 prefetch
+- **Sidebar 메뉴 이름**: `links` 변수에서 `Customers` → `고객`
+- **Active links**: `nav-links.tsx`를 `'use client'`로 바꾸고 `usePathname()` + `clsx`로 현재 페이지 링크를 `bg-sky-100 text-blue-600`으로 표시
+- **Database**: GitHub push → Vercel 가입·연결·Deploy → Storage에서 Neon Postgres 생성 → `.env`에 snippet 붙여넣기 (계정과 비밀값이 필요해서 직접 해야 함)
+- **Seed / Query**: `app/seed/route.ts`(`/seed`에 한 번만 접속), `app/query/route.ts` 주석 제거 (amount가 666인 invoice 조회)
+- **Fetching Data**: `app/dashboard/page.tsx`를 `async` 서버 컴포넌트로 바꾸고 `data.ts`의 `fetchRevenue`, `fetchLatestInvoices`, `fetchCardData` 사용. `revenue-chart.tsx`, `latest-invoices.tsx` 주석 제거, `<Card>` 4개 표시
+- **Request waterfalls / Parallel data fetching**: `await`를 차례로 쓰면 앞 요청이 끝나야 다음 요청 시작. `fetchCardData()`는 `Promise.all()`로 쿼리 3개를 동시에 실행

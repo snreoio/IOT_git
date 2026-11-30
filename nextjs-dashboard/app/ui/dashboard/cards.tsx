@@ -30,6 +30,7 @@ export default async function CardWrapper() {
   );
 }
 
+// ===== 14. Next.js 3 : <Card> (슬라이드 31~32) : dashboard/page.tsx 에서 직접 임포트해서 사용 =====
 export function Card({
   title,
   value,

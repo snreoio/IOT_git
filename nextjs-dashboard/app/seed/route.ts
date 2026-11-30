@@ -1,3 +1,8 @@
+// ===== 14. Next.js 3 : Database: Seed database (슬라이드 20) =====
+// route handler : 브라우저에서 DB 에 접근할 수 있는 서버 측 엔드포인트(localhost:3000/seed)를 만듦
+// SQL 로 테이블을 만들고, app/lib/placeholder-data.ts 의 데이터로 채워넣음
+// 이 버전의 starter 는 처음부터 주석이 풀려 있어서 따로 지울 줄이 없음
+// .env 설정 후 localhost:3000/seed 에 한 번만 접속할 것! (여러 번 하면 같은 데이터가 계속 쌓임)
 import bcrypt from 'bcrypt';
 import postgres from 'postgres';
 import { invoices, customers, revenue, users } from '../lib/placeholder-data';
