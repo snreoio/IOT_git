@@ -18,6 +18,10 @@ import {
   fetchCardData,
 } from '@/app/lib/data';
 
+// 빌드할 때 미리 만들지 않고(static prerender X), 접속할 때마다 서버에서 렌더링
+// → DB 연결 전에도 Vercel 배포(build)가 실패하지 않음
+export const dynamic = 'force-dynamic';
+
 // async 로 선언한 비동기 서버 컴포넌트 → await 를 사용해서 data fetching 가능
 export default async function Page() {
   // Request waterfalls (슬라이드 33~34) : fetchRevenue() 가 끝난 뒤에 fetchLatestInvoices() 가 실행됨
