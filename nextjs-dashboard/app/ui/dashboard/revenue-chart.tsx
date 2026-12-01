@@ -1,7 +1,11 @@
 import { generateYAxis } from '@/app/lib/utils';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { lusitana } from '@/app/ui/fonts';
-import { Revenue } from '@/app/lib/definitions';
+// ===== 14. Next.js 4 : Streaming a component (슬라이드 11) =====
+// 1. fetchRevenue() 임포트
+import { fetchRevenue } from '@/app/lib/data';
+// PPR (슬라이드 19) : 요청 시점에 렌더링되는 dynamic 컴포넌트임을 표시 (빌드 때 DB 값이 굳지 않게)
+import { connection } from 'next/server';
 
 // This component is representational only.
 // For data visualization UI, check out:
@@ -9,11 +13,11 @@ import { Revenue } from '@/app/lib/definitions';
 // https://www.chartjs.org/
 // https://airbnb.io/visx/
 
-export default async function RevenueChart({
-  revenue,
-}: {
-  revenue: Revenue[];
-}) {
+// 2. props 로 revenue 를 받던 부분을 삭제하고, 컴포넌트 안에서 fetchRevenue() 를 직접 호출
+// 이전 코드 : export default async function RevenueChart({ revenue }: { revenue: Revenue[] }) {
+export default async function RevenueChart() {
+  await connection();
+  const revenue = await fetchRevenue();
   const chartHeight = 350;
   // NOTE: Uncomment this code in Chapter 7
 

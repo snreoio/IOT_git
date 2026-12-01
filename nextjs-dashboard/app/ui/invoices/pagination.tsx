@@ -4,17 +4,31 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { generatePagination } from '@/app/lib/utils';
+// ===== 14. Next.js 4 : Adding pagination (슬라이드 35) =====
+// 여러 페이지를 네비게이트해야 하므로 클라이언트 컴포넌트('use client')
+// usePathname 과 useSearchParams hook 을 임포트
+import { usePathname, useSearchParams } from 'next/navigation';
 
 export default function Pagination({ totalPages }: { totalPages: number }) {
-  // NOTE: Uncomment this code in Chapter 10
+  const pathname = usePathname(); // 경로 (예: /dashboard/invoices)
+  const searchParams = useSearchParams(); // 파라미터 (예: query=lee&page=2)
+  const currentPage = Number(searchParams.get('page')) || 1; // 현재 페이지
 
-  // const allPages = generatePagination(currentPage, totalPages);
+  // createPageURL : 페이지 번호를 받아서 URL 의 page 파라미터에 반영하여 반환
+  // 예) createPageURL(2) → /dashboard/invoices?query=lee&page=2
+  const createPageURL = (pageNumber: number | string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', pageNumber.toString());
+    return `${pathname}?${params.toString()}`;
+  };
+
+  // 주석처리 해제
+  const allPages = generatePagination(currentPage, totalPages);
 
   return (
     <>
-      {/*  NOTE: Uncomment this code in Chapter 10 */}
-
-      {/* <div className="inline-flex">
+      {/* 주석처리 해제 */}
+      <div className="inline-flex">
         <PaginationArrow
           direction="left"
           href={createPageURL(currentPage - 1)}
@@ -47,7 +61,7 @@ export default function Pagination({ totalPages }: { totalPages: number }) {
           href={createPageURL(currentPage + 1)}
           isDisabled={currentPage >= totalPages}
         />
-      </div> */}
+      </div>
     </>
   );
 }

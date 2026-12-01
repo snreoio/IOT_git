@@ -5,6 +5,10 @@
 // 페이지를 이동해도 page 컴포넌트만 업데이트되고 layout 은 re-render 되지 않음 → partial rendering
 import SideNav from '@/app/ui/dashboard/sidenav';
 
+// ===== 14. Next.js 4 : Partial Prerendering (슬라이드 19) =====
+// dashboard 아래 경로에 PPR 적용. Suspense 로 감싸진 부분이 dynamic 으로 인식됨
+export const experimental_ppr = true;
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen flex-col md:flex-row md:overflow-hidden">

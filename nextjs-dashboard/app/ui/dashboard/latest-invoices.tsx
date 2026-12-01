@@ -2,12 +2,16 @@ import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import Image from 'next/image';
 import { lusitana } from '@/app/ui/fonts';
-import { LatestInvoice } from '@/app/lib/definitions';
-export default async function LatestInvoices({
-  latestInvoices,
-}: {
-  latestInvoices: LatestInvoice[];
-}) {
+// ===== 14. Next.js 4 : Streaming <LatestInvoices> (슬라이드 12) =====
+// fetchRevenue() 와 <RevenueChart /> 에 적용했던 방법을 그대로 수행
+import { fetchLatestInvoices } from '@/app/lib/data';
+// PPR (슬라이드 19) : 요청 시점에 렌더링되는 dynamic 컴포넌트임을 표시
+import { connection } from 'next/server';
+
+// 이전 코드 : export default async function LatestInvoices({ latestInvoices }: { latestInvoices: LatestInvoice[] }) {
+export default async function LatestInvoices() {
+  await connection();
+  const latestInvoices = await fetchLatestInvoices();
   return (
     <div className="flex w-full flex-col md:col-span-4">
       <h2 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>

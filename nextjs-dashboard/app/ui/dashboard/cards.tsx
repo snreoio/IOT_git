@@ -5,6 +5,11 @@ import {
   InboxIcon,
 } from '@heroicons/react/24/outline';
 import { lusitana } from '@/app/ui/fonts';
+// ===== 14. Next.js 4 : Grouping components (슬라이드 13) =====
+// 1. fetchCardData 임포트
+import { fetchCardData } from '@/app/lib/data';
+// PPR (슬라이드 19) : 요청 시점에 렌더링되는 dynamic 컴포넌트임을 표시
+import { connection } from 'next/server';
 
 const iconMap = {
   collected: BanknotesIcon,
@@ -13,19 +18,27 @@ const iconMap = {
   invoices: InboxIcon,
 };
 
+// 2. CardWrapper() 안에서 fetchCardData 를 호출해 data fetching 하고 주석 제거
+// → 카드 4개를 하나의 그룹으로 묶어서 동시에 로드 (UI 가 하나씩 툭툭 튀어나오는 popping 방지)
 export default async function CardWrapper() {
+  await connection();
+  const {
+    numberOfInvoices,
+    numberOfCustomers,
+    totalPaidInvoices,
+    totalPendingInvoices,
+  } = await fetchCardData();
+
   return (
     <>
-      {/* NOTE: Uncomment this code in Chapter 9 */}
-
-      {/* <Card title="Collected" value={totalPaidInvoices} type="collected" />
+      <Card title="Collected" value={totalPaidInvoices} type="collected" />
       <Card title="Pending" value={totalPendingInvoices} type="pending" />
       <Card title="Total Invoices" value={numberOfInvoices} type="invoices" />
       <Card
         title="Total Customers"
         value={numberOfCustomers}
         type="customers"
-      /> */}
+      />
     </>
   );
 }

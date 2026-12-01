@@ -37,6 +37,8 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
 - `/dashboard`, `/seed`, `/query`는 DB가 필요함. Vercel 프로젝트 `iot-git`에 연결된 Neon Postgres(`iot-git-db`, Free)를 사용
 - DB 접속 정보는 `npx vercel env pull .env.local`로 받음 (`.env*`, `.vercel`은 gitignore 대상이라 커밋 안 됨)
 - 이 starter는 `@vercel/postgres` 대신 `postgres` 패키지를 이미 쓰고 있어서 따로 설치할 필요 없음
+- Next.js 4 PPR 실습 때문에 `next`를 `15.6.0-canary.61`로 고정. 이 canary의 Turbopack은 경로에 한글(`지능사물인터넷`)이 있으면 죽어서 `dev`/`build`를 `--webpack`으로 실행
+- Vercel이 로컬과 같은 버전으로 설치하도록 `pnpm-lock.yaml`, `pnpm-workspace.yaml`을 지우고 npm(`package-lock.json`)만 사용
 
 ## 파일 구성
 
@@ -124,3 +126,18 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
   - `/dashboard`에 카드 4개(Total Invoices 13, Total Customers 6), 매출 차트, 최근 인보이스 5개 표시 확인
 - **Fetching Data**: `app/dashboard/page.tsx`를 `async` 서버 컴포넌트로 바꾸고 `data.ts`의 `fetchRevenue`, `fetchLatestInvoices`, `fetchCardData` 사용. `revenue-chart.tsx`, `latest-invoices.tsx` 주석 제거, `<Card>` 4개 표시
 - **Request waterfalls / Parallel data fetching**: `await`를 차례로 쓰면 앞 요청이 끝나야 다음 요청 시작. `fetchCardData()`는 `Promise.all()`로 쿼리 3개를 동시에 실행
+
+### 2026-12-01 · 14. Next.js 4
+
+- **Static vs Dynamic rendering**: static은 미리 렌더링해 캐시한 결과를 보냄(빠름, SEO), dynamic은 요청할 때마다 서버에서 렌더링(실시간·개인화)
+- **Simulating a Slow Data Fetch**: `data.ts`의 `fetchRevenue()` 3초 지연 주석 제거 → 가장 늦은 data fetch가 페이지 전체 속도를 결정
+- **Streaming a whole page**: `app/dashboard/(overview)/loading.tsx`에 `<DashboardSkeleton />`. `(overview)` Route Group으로 옮겨서 invoices·customers에는 스켈레톤이 안 뜨게 함 (URL은 그대로 `/dashboard`)
+- **Streaming a component**: `RevenueChart`, `LatestInvoices`가 직접 데이터를 가져오게 바꾸고 `<Suspense fallback={스켈레톤}>`으로 감쌈 → 차트만 3초 늦게 뜸 (첫 응답 약 1초, 전체 약 4초)
+- **Grouping components**: 카드 4개를 `<CardWrapper />`(안에서 `fetchCardData()`)로 묶고 `<Suspense fallback={<CardsSkeleton />}>`
+- **Partial Prerendering**: `next.config.ts`에 `experimental.ppr: 'incremental'`, `app/dashboard/layout.tsx`에 `export const experimental_ppr = true`
+  - 정식 15.5에서는 "canary에서만 가능" 에러 → 슬라이드대로 canary로 변경. 최신 canary(16.x)는 `ppr`이 `cacheComponents`로 바뀌어서 `ppr`이 남아 있는 `15.6.0-canary.61` 사용
+  - Next.js 3 때 넣은 `force-dynamic`을 지우고, 데이터 컴포넌트에서 `await connection()`으로 dynamic 표시 → 빌드 결과 `/dashboard`가 `◐ (Partial Prerender)`
+- **Search**: `app/ui/search.tsx`에서 `useSearchParams`, `usePathname`, `useRouter().replace`로 `?query=` 업데이트, `defaultValue`로 URL과 입력창 동기화, `useDebouncedCallback(..., 300)`으로 debounce
+- **Updating the table**: `app/dashboard/invoices/page.tsx`가 `searchParams` prop에서 `query`, `page`를 읽어 `<Table>`(서버 컴포넌트)에 전달
+- **Pagination**: `fetchInvoicesPages(query)`로 `totalPages`, `app/ui/invoices/pagination.tsx`에서 `createPageURL`로 `?page=` 이동, 새 검색 시 `page=1`
+- 확인: `lee` 입력 → URL `?page=1&query=lee`, Lee Robinson 인보이스만 표시 / 2쪽 버튼 → `?page=2`, 다음 6개 표시

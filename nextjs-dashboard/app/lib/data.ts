@@ -16,12 +16,15 @@ export async function fetchRevenue() {
     // Artificially delay a response for demo purposes.
     // Don't do this in production :)
 
-    // console.log('Fetching revenue data...');
-    // await new Promise((resolve) => setTimeout(resolve, 3000));
+    // ===== 14. Next.js 4 : Simulating a Slow Data Fetch (슬라이드 5) =====
+    // 주석 제거 → fetchRevenue() 가 3초 지연됨
+    // 다이내믹 렌더링에서는 가장 늦은 data fetch 가 페이지 전체 속도를 결정함
+    console.log('Fetching revenue data...');
+    await new Promise((resolve) => setTimeout(resolve, 3000));
 
     const data = await sql<Revenue[]>`SELECT * FROM revenue`;
 
-    // console.log('Data fetch completed after 3 seconds.');
+    console.log('Data fetch completed after 3 seconds.');
 
     return data;
   } catch (error) {
