@@ -34,7 +34,8 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
 ```
 
 - 슬라이드는 `pnpm`을 쓰지만, 이 PC에서는 pnpm(corepack)이 서명 오류로 실행되지 않아 npm으로 생성함
-- `/dashboard`, `/seed`, `/query`는 DB가 필요함. Vercel에서 Neon Postgres를 만들고 `.env.example`을 `.env`로 바꾼 뒤 `POSTGRES_URL` 등을 붙여넣어야 동작 (`.env`는 gitignore 대상이라 커밋 안 됨)
+- `/dashboard`, `/seed`, `/query`는 DB가 필요함. Vercel 프로젝트 `iot-git`에 연결된 Neon Postgres(`iot-git-db`, Free)를 사용
+- DB 접속 정보는 `npx vercel env pull .env.local`로 받음 (`.env*`, `.vercel`은 gitignore 대상이라 커밋 안 됨)
 - 이 starter는 `@vercel/postgres` 대신 `postgres` 패키지를 이미 쓰고 있어서 따로 설치할 필요 없음
 
 ## 파일 구성
@@ -116,7 +117,10 @@ npm run dev      # 개발 서버 실행 → http://localhost:3000
 - **`<Link />`**: `nav-links.tsx`의 `<a>`를 `<Link>`로 바꿔서 Full refresh 없이 이동. route 단위 code-splitting, viewport에 보이는 링크는 prefetch
 - **Sidebar 메뉴 이름**: `links` 변수에서 `Customers` → `고객`
 - **Active links**: `nav-links.tsx`를 `'use client'`로 바꾸고 `usePathname()` + `clsx`로 현재 페이지 링크를 `bg-sky-100 text-blue-600`으로 표시
-- **Database**: GitHub push → Vercel 가입·연결·Deploy → Storage에서 Neon Postgres 생성 → `.env`에 snippet 붙여넣기 (계정과 비밀값이 필요해서 직접 해야 함)
+- **Database**: GitHub push → Vercel 가입·연결·Deploy → Storage에서 Neon Postgres 생성 → DB 접속 정보를 로컬로 받기
+  - (12-01 완료) Neon `iot-git-db`(Free, `iad1`)를 `iot-git`에 연결, `vercel env pull`로 `.env.local` 생성
 - **Seed / Query**: `app/seed/route.ts`(`/seed`에 한 번만 접속), `app/query/route.ts` 주석 제거 (amount가 666인 invoice 조회)
+  - (12-01 완료) `/seed` → `Database seeded successfully`, `/query` → `[{"amount":666,"name":"Evil Rabbit"}]`
+  - `/dashboard`에 카드 4개(Total Invoices 13, Total Customers 6), 매출 차트, 최근 인보이스 5개 표시 확인
 - **Fetching Data**: `app/dashboard/page.tsx`를 `async` 서버 컴포넌트로 바꾸고 `data.ts`의 `fetchRevenue`, `fetchLatestInvoices`, `fetchCardData` 사용. `revenue-chart.tsx`, `latest-invoices.tsx` 주석 제거, `<Card>` 4개 표시
 - **Request waterfalls / Parallel data fetching**: `await`를 차례로 쓰면 앞 요청이 끝나야 다음 요청 시작. `fetchCardData()`는 `Promise.all()`로 쿼리 3개를 동시에 실행
